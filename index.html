@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b16">
+<title>JARVIS AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b16;color:#eaf6ff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;
+}
+.app{width:100%;max-width:650px;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center}
+.brand{color:#55dfff;font-size:22px;font-weight:bold;letter-spacing:3px}
+.status{color:#55e5ad;font-size:12px}
+h1{text-align:center;margin-top:45px;font-size:34px}
+.sub{text-align:center;color:#91a9c4}
+.orb{
+ width:205px;height:205px;border-radius:50%;
+ margin:35px auto;display:flex;align-items:center;
+ justify-content:center;
+ border:2px solid #35cfff;
+ box-shadow:0 0 30px #087da9, inset 0 0 35px #087da955;
+ background:radial-gradient(circle,#17466a,#071426 70%);
+}
+.orb span{font-size:65px;color:#70e7ff}
+button{
+ border:1px solid #32cfff;background:#102b43;
+ color:#eafaff;padding:13px 19px;border-radius:12px;
+ font-size:15px;cursor:pointer;
+}
+button:active{background:#12658b}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.panel{
+ background:#0b1728;border:1px solid #1b3b56;
+ border-radius:15px;padding:17px;margin-top:22px;
+}
+.panel h3{color:#62dfff;margin-top:0}
+#output{color:#d7eaff;min-height:45px;line-height:1.6}
+.chat{display:flex;gap:8px;margin-top:12px}
+input{
+ min-width:0;flex:1;background:#07111e;color:white;
+ border:1px solid #29455e;border-radius:10px;padding:13px;
+}
+#messages{max-height:220px;overflow:auto;line-height:1.6}
+.message{padding:10px;margin:7px 0;background:#12253a;border-radius:9px}
+footer{text-align:center;color:#617b93;font-size:12px;margin:25px}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="brand">J.A.R.V.I.S</div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<h1>Good day, Sir.</h1>
+<p class="sub">Your personal AI assistant</p>
+
+<div class="orb" id="orb">
+ <span>J</span>
+</div>
+
+<div class="controls">
+ <button onclick="listen()">🎙 Activate Voice</button>
+ <button onclick="speak('Hello Sir. JARVIS is ready.')">🔊 Test Voice</button>
+</div>
+
+<div class="panel">
+ <h3>System Response</h3>
+ <div id="output">Hello Sir. How may I assist you today?</div>
+</div>
+
+<div class="panel">
+ <h3>AI Communication</h3>
+ <div id="messages">
+  <div class="message">JARVIS: Welcome back, Sir.</div>
+ </div>
+ <div class="chat">
+  <input id="command" placeholder="Type a command..." />
+  <button onclick="send()">Send</button>
+ </div>
+</div>
+
+<div class="panel">
+ <h3>System Information</h3>
+ <p>Assistant: JARVIS AI</p>
+ <p>Language: Hindi + English</p>
+ <p>Platform: Android / Web</p>
+ <p>Voice: Browser Speech Engine</p>
+</div>
+
+<footer>JARVIS AI • Personal Assistant • Version 1.0</footer>
+</div>
+
+<script>
+const output=document.getElementById("output");
+const messages=document.getElementById("messages");
+
+function speak(text){
+ output.textContent=text;
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  let voice=new SpeechSynthesisUtterance(text);
+  voice.lang="en-IN";
+  speechSynthesis.speak(voice);
+ }
+}
+
+function reply(text){
+ let q=text.toLowerCase();
+ let answer;
+
+ if(q.includes("hello") || q.includes("hi") || q.includes("hey")){
+  answer="Hello Sir. How can I help you?";
+ }else if(q.includes("time")){
+  answer="The current time is "+new Date().toLocaleTimeString();
+ }else if(q.includes("date")){
+  answer="Today's date is "+new Date().toLocaleDateString();
+ }else if(q.includes("your name")){
+  answer="I am JARVIS, your personal assistant.";
+ }else if(q.includes("who are you")){
+  answer="I am JARVIS AI, your personal digital assistant.";
+ }else if(q.includes("namaste")){
+  answer="Namaste Sir! Main aapki kya madad kar sakta hoon?";
+ }else{
+  answer="I received your command, Sir. Online AI intelligence will be connected in our next development milestone.";
+ }
+
+ messages.innerHTML+=
+ '<div class="message">You: '+escapeHTML(text)+'</div>'+
+ '<div class="message">JARVIS: '+escapeHTML(answer)+'</div>';
+
+ speak(answer);
+}
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function send(){
+ let input=document.getElementById("command");
+ let text=input.value.trim();
+ if(!text)return;
+ input.value="";
+ reply(text);
+}
+
+document.getElementById("command")
+.addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+function listen(){
+ const SpeechRecognition=
+ window.SpeechRecognition ||
+ window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  speak("Voice recognition is not supported in this browser.");
+  return;
+ }
+
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-IN";
+ recognition.interimResults=false;
+
+ output.textContent="Listening, Sir...";
+
+ recognition.onresult=e=>{
+  let text=e.results[0][0].transcript;
+  reply(text);
+ };
+
+ recognition.onerror=()=>{
+  output.textContent="Voice recognition failed. Please try again.";
+ };
+
+ recognition.start();
+}
+</script>
+</body>
+</html>

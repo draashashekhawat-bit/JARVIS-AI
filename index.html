@@ -84,10 +84,14 @@ footer{text-align:center;color:#617b93;font-size:12px;margin:25px}
   <div class="message">JARVIS: Welcome back, Sir.</div>
  </div>
  <div class="chat">
+  <select id="language">
+    <option value="en-IN">English</option>
+    <option value="hi-IN">हिन्दी</option>
+  </select>
+
   <input id="command" placeholder="Type a command..." />
   <button onclick="send()">Send</button>
  </div>
-</div>
 
 <div class="panel">
  <h3>System Information</h3>
@@ -100,94 +104,153 @@ footer{text-align:center;color:#617b93;font-size:12px;margin:25px}
 <footer>JARVIS AI • Personal Assistant • Version 1.0</footer>
 </div>
 
-<script>
-const output=document.getElementById("output");
-const messages=document.getElementById("messages");
 
-function speak(text){
- output.textContent=text;
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
-  let voice=new SpeechSynthesisUtterance(text);
-  voice.lang="en-IN";
-  speechSynthesis.speak(voice);
- }
+const output = document.getElementById("output");
+const messages = document.getElementById("messages");
+const language = document.getElementById("language");
+
+function speak(text) {
+  output.textContent = text;
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+
+    const voice = new SpeechSynthesisUtterance(text);
+    voice.lang = language.value;
+
+    speechSynthesis.speak(voice);
+  }
 }
 
-function reply(text){
- let q=text.toLowerCase();
- let answer;
-
- if(q.includes("hello") || q.includes("hi") || q.includes("hey")){
-  answer="Hello Sir. How can I help you?";
- }else if(q.includes("time")){
-  answer="The current time is "+new Date().toLocaleTimeString();
- }else if(q.includes("date")){
-  answer="Today's date is "+new Date().toLocaleDateString();
- }else if(q.includes("your name")){
-  answer="I am JARVIS, your personal assistant.";
- }else if(q.includes("who are you")){
-  answer="I am JARVIS AI, your personal digital assistant.";
- }else if(q.includes("namaste")){
-  answer="Namaste Sir! Main aapki kya madad kar sakta hoon?";
- }else{
-  answer="I received your command, Sir. Online AI intelligence will be connected in our next development milestone.";
- }
-
- messages.innerHTML+=
- '<div class="message">You: '+escapeHTML(text)+'</div>'+
- '<div class="message">JARVIS: '+escapeHTML(answer)+'</div>';
-
- speak(answer);
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
 
-function escapeHTML(text){
- return text.replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
- }[c]));
+function reply(text) {
+  const q = text.toLowerCase();
+  const hindi = language.value === "hi-IN";
+  let answer;
+
+  if (
+    q.includes("hello") ||
+    q.includes("hi") ||
+    q.includes("hey") ||
+    q.includes("नमस्ते") ||
+    q.includes("नमस्कार")
+  ) {
+    answer = hindi
+      ? "नमस्ते सर! मैं आपकी क्या मदद कर सकता हूँ?"
+      : "Hello Sir. How can I help you?";
+  }
+  else if (
+    q.includes("time") ||
+    q.includes("समय") ||
+    q.includes("samay")
+  ) {
+    answer = hindi
+      ? "अभी समय है " + new Date().toLocaleTimeString("hi-IN")
+      : "The current time is " + new Date().toLocaleTimeString();
+  }
+  else if (
+    q.includes("date") ||
+    q.includes("तारीख") ||
+    q.includes("tarikh")
+  ) {
+    answer = hindi
+      ? "आज की तारीख है " + new Date().toLocaleDateString("hi-IN")
+      : "Today's date is " + new Date().toLocaleDateString();
+  }
+  else if (
+    q.includes("your name") ||
+    q.includes("who are you") ||
+    q.includes("तुम्हारा नाम") ||
+    q.includes("कौन हो")
+  ) {
+    answer = hindi
+      ? "मेरा नाम JARVIS है। मैं आपका व्यक्तिगत AI सहायक हूँ।"
+      : "I am JARVIS AI, your personal assistant.";
+  }
+  else if (
+    q.includes("कैसे हो") ||
+    q.includes("how are you")
+  ) {
+    answer = hindi
+      ? "मैं बिल्कुल ठीक हूँ सर। आपकी सेवा के लिए तैयार हूँ।"
+      : "I am doing well, Sir. Ready to assist you.";
+  }
+  else {
+    answer = hindi
+      ? "मैंने आपका निर्देश प्राप्त किया है। मेरा AI इंजन अभी विकसित किया जा रहा है।"
+      : "I received your command, Sir. My AI brain is still under development.";
+  }
+
+  messages.innerHTML +=
+    '<div class="message">You: ' + escapeHTML(text) + '</div>' +
+    '<div class="message">JARVIS: ' + escapeHTML(answer) + '</div>';
+
+  speak(answer);
 }
 
-function send(){
- let input=document.getElementById("command");
- let text=input.value.trim();
- if(!text)return;
- input.value="";
- reply(text);
+function send() {
+  const input = document.getElementById("command");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  input.value = "";
+  reply(text);
 }
 
 document.getElementById("command")
-.addEventListener("keydown",e=>{
- if(e.key==="Enter")send();
-});
+  .addEventListener("keydown", e => {
+    if (e.key === "Enter") send();
+  });
 
-function listen(){
- const SpeechRecognition=
- window.SpeechRecognition ||
- window.webkitSpeechRecognition;
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
- if(!SpeechRecognition){
-  speak("Voice recognition is not supported in this browser.");
-  return;
- }
+  if (!SpeechRecognition) {
+    speak("Voice recognition is not supported in this browser.");
+    return;
+  }
 
- const recognition=new SpeechRecognition();
- recognition.lang="en-IN";
- recognition.interimResults=false;
+  const recognition = new SpeechRecognition();
 
- output.textContent="Listening, Sir...";
+  recognition.lang = language.value;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
 
- recognition.onresult=e=>{
-  let text=e.results[0][0].transcript;
-  reply(text);
- };
+  output.textContent =
+    language.value === "hi-IN"
+      ? "सुन रहा हूँ सर..."
+      : "Listening, Sir...";
 
- recognition.onerror=()=>{
-  output.textContent="Voice recognition failed. Please try again.";
- };
+  recognition.onresult = e => {
+    const text = e.results[0][0].transcript;
+    reply(text);
+  };
 
- recognition.start();
+  recognition.onerror = () => {
+    output.textContent =
+      language.value === "hi-IN"
+        ? "आवाज़ पहचानने में समस्या हुई। दोबारा प्रयास करें।"
+        : "Voice recognition failed. Please try again.";
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    output.textContent = "Please try activating the microphone again.";
+  }
 }
-</script>
+
 </body>
 </html>

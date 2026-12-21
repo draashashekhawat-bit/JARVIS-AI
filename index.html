@@ -3,254 +3,371 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050b16">
-<title>JARVIS AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS Intelligence Center</title>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#050b16;color:#eaf6ff;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;justify-content:center;
+ margin:0;background:#030b12;color:#d9f5ff;
+ font-family:Arial,sans-serif;padding:15px;
 }
-.app{width:100%;max-width:650px;padding:22px}
-header{display:flex;justify-content:space-between;align-items:center}
-.brand{color:#55dfff;font-size:22px;font-weight:bold;letter-spacing:3px}
-.status{color:#55e5ad;font-size:12px}
-h1{text-align:center;margin-top:45px;font-size:34px}
-.sub{text-align:center;color:#91a9c4}
-.orb{
- width:205px;height:205px;border-radius:50%;
- margin:35px auto;display:flex;align-items:center;
- justify-content:center;
- border:2px solid #35cfff;
- box-shadow:0 0 30px #087da9, inset 0 0 35px #087da955;
- background:radial-gradient(circle,#17466a,#071426 70%);
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ border-bottom:1px solid #164657;padding:12px 5px;
 }
-.orb span{font-size:65px;color:#70e7ff}
-button{
- border:1px solid #32cfff;background:#102b43;
- color:#eafaff;padding:13px 19px;border-radius:12px;
- font-size:15px;cursor:pointer;
+.logo{color:#48dcff;font-size:23px;font-weight:bold;letter-spacing:5px}
+.status{color:#38e6a4;font-size:12px}
+h2{font-size:16px;color:#51dfff;margin:0 0 15px}
+h3{font-size:13px;color:#57dafa;margin:0 0 12px}
+.dashboard{
+ max-width:1100px;margin:auto;
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:12px;
 }
-button:active{background:#12658b}
-.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .panel{
- background:#0b1728;border:1px solid #1b3b56;
- border-radius:15px;padding:17px;margin-top:22px;
+ background:#071722;border:1px solid #164353;
+ border-radius:9px;padding:15px;min-width:0;
+ box-shadow:0 0 12px #031a25;
 }
-.panel h3{color:#62dfff;margin-top:0}
-#output{color:#d7eaff;min-height:45px;line-height:1.6}
-.chat{display:flex;gap:8px;margin-top:12px}
+.wide{grid-column:span 2}
+.full{grid-column:1/-1}
+.metric{font-size:23px;color:#51e4ff;font-weight:bold}
+.small{font-size:11px;color:#829eae;margin-top:7px}
+.radar{
+ width:min(220px,80%);aspect-ratio:1;
+ border:2px solid #22bcd8;border-radius:50%;
+ margin:15px auto;position:relative;
+ overflow:hidden;
+ background:repeating-radial-gradient(circle,transparent 0 25px,#164d60 26px 27px);
+}
+.radar:before{
+ content:"";position:absolute;inset:0;
+ background:conic-gradient(from 0deg,transparent 0 78%,#20e4c080 90%,transparent 100%);
+ animation:spin 4s linear infinite;
+}
+.radar:after{
+ content:"";position:absolute;width:8px;height:8px;
+ background:#5ffff0;border-radius:50%;top:50%;left:50%;
+ box-shadow:35px -35px #ff497d,-45px 30px #35dfff,50px 45px #35dfff;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{
+ height:7px;background:#142f3e;border-radius:8px;
+ margin:9px 0;overflow:hidden;
+}
+.bar span{display:block;height:100%;background:#24d8d4}
+.log{
+ font-size:12px;padding:9px 0;
+ border-bottom:1px solid #173443;color:#a9c6d6;
+}
+.green{color:#40e6a6}
+.blue{color:#50dfff}
+.orange{color:#ffc66b}
+button{
+ background:#092d40;color:#65e5ff;
+ border:1px solid #27a8ca;border-radius:7px;
+ padding:12px;cursor:pointer;margin:4px;
+}
+button:active{background:#14516a}
 input{
- min-width:0;flex:1;background:#07111e;color:white;
- border:1px solid #29455e;border-radius:10px;padding:13px;
+ background:#020d16;border:1px solid #276077;
+ color:white;padding:12px;border-radius:7px;
+ min-width:0;flex:1;
 }
-#messages{max-height:220px;overflow:auto;line-height:1.6}
-.message{padding:10px;margin:7px 0;background:#12253a;border-radius:9px}
-footer{text-align:center;color:#617b93;font-size:12px;margin:25px}
+.chat{display:flex;gap:7px}
+#messages{max-height:150px;overflow:auto}
+.message{font-size:13px;padding:8px;background:#102b3b;margin:6px 0;border-radius:5px;overflow-wrap:anywhere}
+canvas{width:100%;height:110px}
+footer{text-align:center;color:#54778b;font-size:11px;padding:25px}
+@media(max-width:650px){
+ .dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wide{grid-column:span 2}
+ .full{grid-column:1/-1}
+ .logo{font-size:18px}
+}
 </style>
 </head>
 
 <body>
-<div class="app">
 
 <header>
- <div class="brand">J.A.R.V.I.S</div>
- <div class="status">● SYSTEM ONLINE</div>
+ <div class="logo">J.A.R.V.I.S</div>
+ <div class="status">● ALL SYSTEMS ONLINE</div>
 </header>
 
-<h1>Good day, Sir.</h1>
-<p class="sub">Your personal AI assistant</p>
-
-<div class="orb" id="orb">
- <span>J</span>
+<div style="text-align:center;padding:25px 5px">
+ <h1 style="font-size:25px">INTELLIGENCE COMMAND CENTER</h1>
+ <div class="small" id="clock">INITIALIZING...</div>
 </div>
 
-<div class="controls">
- <button onclick="listen()">🎙 Activate Voice</button>
- <button onclick="speak('Hello Sir. JARVIS is ready.')">🔊 Test Voice</button>
+<main class="dashboard">
+
+<div class="panel">
+ <h3>CPU STATUS</h3>
+ <div class="metric" id="cpu">24%</div>
+ <div class="bar"><span id="cpuBar" style="width:24%"></span></div>
+ <div class="small">Demo monitoring data</div>
 </div>
 
 <div class="panel">
- <h3>System Response</h3>
- <div id="output">Hello Sir. How may I assist you today?</div>
+ <h3>MEMORY STATUS</h3>
+ <div class="metric" id="memory">62%</div>
+ <div class="bar"><span id="memBar" style="width:62%"></span></div>
+ <div class="small">Demo monitoring data</div>
 </div>
 
 <div class="panel">
- <h3>AI Communication</h3>
- <div id="messages">
-  <div class="message">JARVIS: Welcome back, Sir.</div>
+ <h3>NETWORK STATUS</h3>
+ <div class="metric green">ONLINE</div>
+ <div class="small">Internet connection not verified</div>
+</div>
+
+<div class="panel">
+ <h3>AI ENGINE</h3>
+ <div class="metric blue">READY</div>
+ <div class="small">Local command engine</div>
+</div>
+
+<div class="panel wide" style="text-align:center">
+ <h2>GLOBAL RADAR</h2>
+ <div class="radar"></div>
+ <div class="small">VISUAL SIMULATION • RADAR ACTIVE</div>
+</div>
+
+<div class="panel wide">
+ <h2>SYSTEM ACTIVITY</h2>
+ <canvas id="graph" width="500" height="130"></canvas>
+ <div class="small">Illustrative activity graph</div>
+</div>
+
+<div class="panel wide">
+ <h2>LIVE SYSTEM LOG</h2>
+ <div id="logs">
+  <div class="log green">[SYSTEM] JARVIS initialized</div>
+  <div class="log">[NETWORK] Dashboard loaded</div>
+  <div class="log blue">[VOICE] English engine ready</div>
  </div>
+</div>
+
+<div class="panel wide">
+ <h2>SECURITY STATUS</h2>
+ <div class="metric green">PROTECTED</div>
+ <div class="small">No security audit performed</div>
+ <div class="bar"><span style="width:85%"></span></div>
+ <div class="small">Illustrative status only</div>
+</div>
+
+<div class="panel wide">
+ <h2>JARVIS VOICE INTERFACE</h2>
+ <div style="text-align:center;padding:12px">
+  <div style="font-size:40px;color:#4bdfff">◉</div>
+  <div id="voiceStatus" class="small">VOICE SYSTEM STANDBY</div>
+  <button id="activate">ACTIVATE VOICE</button>
+  <button id="test">TEST VOICE</button>
+ </div>
+ <div id="response" class="message">Hello Sir. JARVIS is ready.</div>
+ <div id="messages"></div>
  <div class="chat">
-  <select id="language">
-    <option value="en-IN">English</option>
-    <option value="hi-IN">हिन्दी</option>
-  </select>
-
-  <input id="command" placeholder="Type a command..." />
-  <button onclick="send()">Send</button>
+  <input id="command" placeholder="Enter English command">
+  <button id="send">SEND</button>
  </div>
-
-<div class="panel">
- <h3>System Information</h3>
- <p>Assistant: JARVIS AI</p>
- <p>Language: Hindi + English</p>
- <p>Platform: Android / Web</p>
- <p>Voice: Browser Speech Engine</p>
 </div>
 
-<footer>JARVIS AI • Personal Assistant • Version 1.0</footer>
+<div class="panel wide">
+ <h2>INTELLIGENCE MODULES</h2>
+ <div class="log">01 — Voice recognition</div>
+ <div class="log">02 — Speech synthesis</div>
+ <div class="log">03 — Command processing</div>
+ <div class="log">04 — Online AI integration pending</div>
+ <div class="log">05 — Android integration pending</div>
 </div>
 
+</main>
 
-const output = document.getElementById("output");
-const messages = document.getElementById("messages");
-const language = document.getElementById("language");
+<footer>JARVIS AI • INTELLIGENCE COMMAND CENTER • VERSION 3.0</footer>
 
-function speak(text) {
-  output.textContent = text;
+<script>
+const $ = id => document.getElementById(id);
 
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-
-    const voice = new SpeechSynthesisUtterance(text);
-    voice.lang = language.value;
-
-    speechSynthesis.speak(voice);
-  }
+function log(text){
+ const item=document.createElement("div");
+ item.className="log";
+ item.textContent="[JARVIS] "+text;
+ $("logs").prepend(item);
 }
 
-function escapeHTML(text) {
-  return String(text).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  $("response").textContent="Speech unavailable.";
+  return;
+ }
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang="en-US";
+ msg.rate=0.95;
+ speechSynthesis.speak(msg);
 }
 
-function reply(text) {
-  const q = text.toLowerCase();
-  const hindi = language.value === "hi-IN";
-  let answer;
-
-  if (
-    q.includes("hello") ||
-    q.includes("hi") ||
-    q.includes("hey") ||
-    q.includes("नमस्ते") ||
-    q.includes("नमस्कार")
-  ) {
-    answer = hindi
-      ? "नमस्ते सर! मैं आपकी क्या मदद कर सकता हूँ?"
-      : "Hello Sir. How can I help you?";
-  }
-  else if (
-    q.includes("time") ||
-    q.includes("समय") ||
-    q.includes("samay")
-  ) {
-    answer = hindi
-      ? "अभी समय है " + new Date().toLocaleTimeString("hi-IN")
-      : "The current time is " + new Date().toLocaleTimeString();
-  }
-  else if (
-    q.includes("date") ||
-    q.includes("तारीख") ||
-    q.includes("tarikh")
-  ) {
-    answer = hindi
-      ? "आज की तारीख है " + new Date().toLocaleDateString("hi-IN")
-      : "Today's date is " + new Date().toLocaleDateString();
-  }
-  else if (
-    q.includes("your name") ||
-    q.includes("who are you") ||
-    q.includes("तुम्हारा नाम") ||
-    q.includes("कौन हो")
-  ) {
-    answer = hindi
-      ? "मेरा नाम JARVIS है। मैं आपका व्यक्तिगत AI सहायक हूँ।"
-      : "I am JARVIS AI, your personal assistant.";
-  }
-  else if (
-    q.includes("कैसे हो") ||
-    q.includes("how are you")
-  ) {
-    answer = hindi
-      ? "मैं बिल्कुल ठीक हूँ सर। आपकी सेवा के लिए तैयार हूँ।"
-      : "I am doing well, Sir. Ready to assist you.";
-  }
-  else {
-    answer = hindi
-      ? "मैंने आपका निर्देश प्राप्त किया है। मेरा AI इंजन अभी विकसित किया जा रहा है।"
-      : "I received your command, Sir. My AI brain is still under development.";
-  }
-
-  messages.innerHTML +=
-    '<div class="message">You: ' + escapeHTML(text) + '</div>' +
-    '<div class="message">JARVIS: ' + escapeHTML(answer) + '</div>';
-
-  speak(answer);
+function reply(text){
+ $("response").textContent=text;
+ log(text);
 }
 
-function send() {
-  const input = document.getElementById("command");
-  const text = input.value.trim();
-
-  if (!text) return;
-
-  input.value = "";
-  reply(text);
+function addMessage(sender,text){
+ const div=document.createElement("div");
+ div.className="message";
+ div.textContent=sender+": "+text;
+ $("messages").appendChild(div);
+ $("messages").scrollTop=$("messages").scrollHeight;
 }
 
-document.getElementById("command")
-  .addEventListener("keydown", e => {
-    if (e.key === "Enter") send();
-  });
+function processCommand(text){
+ const q=text.toLowerCase().trim();
+ if(!q)return;
 
-function listen() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+ let answer;
 
-  if (!SpeechRecognition) {
-    speak("Voice recognition is not supported in this browser.");
-    return;
-  }
+ if(q.includes("hello")||q==="hi"){
+  answer="Hello Sir. JARVIS is ready to assist you.";
+ }else if(q.includes("your name")){
+  answer="I am JARVIS, your personal AI assistant.";
+ }else if(q.includes("how are you")){
+  answer="All my basic systems are functioning normally.";
+ }else if(q.includes("time")){
+  answer="The current time is "+new Date().toLocaleTimeString("en-US");
+ }else if(q.includes("date")){
+  answer="Today's date is "+new Date().toLocaleDateString("en-US");
+ }else if(q.includes("system status")){
+  answer="The JARVIS dashboard is online. Basic command processing is active.";
+ }else if(q.includes("help")){
+  answer="Try asking for the time, date, system status, or my name.";
+ }else if(q.includes("stop speaking")){
+  speechSynthesis.cancel();
+  answer="Voice output stopped.";
+ }else{
+  answer="I received your command. My online AI brain has not been connected yet.";
+ }
 
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = language.value;
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  output.textContent =
-    language.value === "hi-IN"
-      ? "सुन रहा हूँ सर..."
-      : "Listening, Sir...";
-
-  recognition.onresult = e => {
-    const text = e.results[0][0].transcript;
-    reply(text);
-  };
-
-  recognition.onerror = () => {
-    output.textContent =
-      language.value === "hi-IN"
-        ? "आवाज़ पहचानने में समस्या हुई। दोबारा प्रयास करें।"
-        : "Voice recognition failed. Please try again.";
-  };
-
-  try {
-    recognition.start();
-  } catch (error) {
-    output.textContent = "Please try activating the microphone again.";
-  }
+ addMessage("YOU",text);
+ addMessage("JARVIS",answer);
+ reply(answer);
+ if(!q.includes("stop speaking"))speak(answer);
 }
+
+$("send").onclick=()=>{
+ const text=$("command").value.trim();
+ if(!text)return;
+ $("command").value="";
+ processCommand(text);
+};
+
+$("command").addEventListener("keydown",e=>{
+ if(e.key==="Enter")$("send").click();
+});
+
+$("test").onclick=()=>{
+ reply("Voice test successful. JARVIS is ready.");
+ speak("Hello Sir. JARVIS intelligence interface is online.");
+};
+
+let recognition=null;
+let listening=false;
+
+$("activate").onclick=()=>{
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!Speech){
+  reply("Speech recognition is unavailable. Try Chrome.");
+  return;
+ }
+
+ if(listening){
+  recognition.stop();
+  return;
+ }
+
+ recognition=new Speech();
+ recognition.lang="en-US";
+ recognition.continuous=false;
+
+ recognition.onstart=()=>{
+  listening=true;
+  $("voiceStatus").textContent="LISTENING...";
+  $("activate").textContent="STOP LISTENING";
+  log("Voice recognition started");
+ };
+
+ recognition.onresult=e=>{
+  const text=e.results[0][0].transcript;
+  $("command").value=text;
+  processCommand(text);
+ };
+
+ recognition.onerror=e=>{
+  reply("Microphone error: "+e.error);
+ };
+
+ recognition.onend=()=>{
+  listening=false;
+  $("voiceStatus").textContent="VOICE SYSTEM STANDBY";
+  $("activate").textContent="ACTIVATE VOICE";
+ };
+
+ try{recognition.start();}
+ catch(e){reply("Could not start microphone. Try again.");}
+};
+
+function updateClock(){
+ $("clock").textContent=new Date().toLocaleString("en-US");
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// Demo system readings, not actual device measurements.
+setInterval(()=>{
+ const cpu=Math.floor(15+Math.random()*55);
+ const mem=Math.floor(40+Math.random()*40);
+ $("cpu").textContent=cpu+"%";
+ $("memory").textContent=mem+"%";
+ $("cpuBar").style.width=cpu+"%";
+ $("memBar").style.width=mem+"%";
+},3000);
+
+// Activity graph
+const canvas=$("graph");
+const ctx=canvas.getContext("2d");
+let values=Array.from({length:45},()=>Math.random()*80+10);
+
+function drawGraph(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.strokeStyle="#1b5363";
+ ctx.lineWidth=1;
+ ctx.beginPath();
+ for(let y=20;y<130;y+=25){
+  ctx.moveTo(0,y);ctx.lineTo(500,y);
+ }
+ ctx.stroke();
+
+ values.push(Math.random()*80+10);
+ values.shift();
+
+ ctx.beginPath();
+ ctx.strokeStyle="#35d9e8";
+ ctx.lineWidth=2;
+ values.forEach((v,i)=>{
+  const x=i*canvas.width/(values.length-1);
+  const y=canvas.height-v;
+  if(i===0)ctx.moveTo(x,y);
+  else ctx.lineTo(x,y);
+ });
+ ctx.stroke();
+}
+setInterval(drawGraph,500);
+drawGraph();
+
+reply("JARVIS intelligence dashboard initialized.");
+</script>
 
 </body>
 </html>
